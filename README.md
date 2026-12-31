@@ -1,1 +1,1 @@
-[![](./chat.svg)](https://twitter.com/kns008)
+[![](./profile-bangalore.svg)](https://twitter.com/kns008)
