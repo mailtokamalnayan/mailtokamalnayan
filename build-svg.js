@@ -1,12 +1,6 @@
-require('dotenv').config()
-const WEATHER_API_KEY = process.env.WEATHER_API_KEY
-console.log({ WEATHER_API_KEY })
 let fs = require('fs')
 let got = require('got')
-let qty = require('js-quantities')
 let formatDistance = require('date-fns/formatDistance')
-
-let WEATHER_DOMAIN = 'http://dataservice.accuweather.com'
 
 const emojis = {
   1: '☀️',
@@ -61,18 +55,17 @@ const psTime = formatDistance(new Date(2020, 12, 14), today, {
 })
 
 // Today's weather
-const locationKey = '204108'
-let url = `forecasts/v1/daily/1day/${locationKey}?apikey=${WEATHER_API_KEY}`
+const url = 'https://api.open-meteo.com/v1/forecast?latitude=12.9716&longitude=77.5946&daily=temperature_2m_max,weather_code&timezone=Asia%2FKolkata'
 
-got(url, { prefixUrl: WEATHER_DOMAIN })
+got(url)
   .then((response) => {
-    console.log(response.body)
     let json = JSON.parse(response.body)
 
-    const degF = Math.round(json.DailyForecasts[0].Temperature.Maximum.Value)
-    const degC = Math.round(qty(`${degF} tempF`).to('tempC').scalar)
-    const icon = json.DailyForecasts[0].Day.Icon
-
+    const degC = Math.round(json.daily.temperature_2m_max[0])
+    const degF = Math.round(degC * 9 / 5 + 32)
+    const code = json.daily.weather_code[0]
+    const icon = code === 0 ? 1 : code === 1 ? 2 : code === 2 ? 3 : code === 3 ? 7 : code <= 48 ? 11 : code <= 57 ? 12 : code <= 67 ? 18 : code <= 77 ? 22 : code <= 82 ? 18 : code <= 86 ? 22 : 15
+    
     fs.readFile('template.svg', 'utf-8', (error, data) => {
       if (error) {
         return
@@ -96,4 +89,5 @@ got(url, { prefixUrl: WEATHER_DOMAIN })
   .catch((err) => {
     // TODO: something better
     console.log(err)
+    process.exitCode = 1
   })
