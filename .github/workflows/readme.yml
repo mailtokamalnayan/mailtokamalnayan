@@ -31,4 +31,4 @@ jobs:
           author_name: Kamal Nayan
           author_email: mailtokamalnayan@gmail.com
           message: 'Auto updating my readme'
-          add: '*.svg'
+          add: 'package-lock.json'
